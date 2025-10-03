@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dynami To-Do List</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+   body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(-45deg, #6a11cb, #2575fc, #43cea2, #185a9d);
+  background-size: 400% 400%;
+  animation: gradientBG 15s ease infinite;
+  min-height: 100vh;
+  padding: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+@keyframes gradientBG {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+    .container {
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+      width: 100%;
+      max-width: 600px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      animation: fadeInUp 0.6s ease;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        transform: translateY(30px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 10px;
+      color: #2c3e50;
+      font-weight: 700;
+    }
+
+    .subheading {
+      text-align: center;
+      font-size: 16px;
+      margin-bottom: 20px;
+      color: #555;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select,
+    #searchInput {
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      background-color: rgba(255, 255, 255, 0.9);
+      transition: 0.3s;
+    }
+
+    input:focus, select:focus {
+      border-color: #007BFF;
+      outline: none;
+      box-shadow: 0 0 5px rgba(0, 123, 255, 0.4);
+    }
+
+    button {
+      background: linear-gradient(45deg, #6a11cb, #2575fc);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      font-size: 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.4s ease, transform 0.2s;
+    }
+
+    button:hover {
+      background: linear-gradient(45deg, #5f0fff, #0a6fff);
+      transform: scale(1.05);
+    }
+
+    .error {
+      color: red;
+      text-align: center;
+    }
+
+    .task-count {
+      color: #333;
+      text-align: center;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+
+    #taskList {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    #taskList li {
+      display: flex;
+      flex-direction: column;
+      background-color: rgba(255, 255, 255, 0.95);
+      margin-bottom: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border-left: 4px solid #007BFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      animation: fadeInUp 0.5s ease;
+    }
+
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .timestamp {
+      font-size: 12px;
+      color: #777;
+      margin-top: 6px;
+    }
+
+    .delete-btn {
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      padding: 6px 10px;
+      font-size: 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .delete-btn:hover {
+      background-color: #a71d2a;
+    }
+
+    .completed {
+      text-decoration: line-through;
+      color: #6c757d;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>✨ AIT To-Do List</h2>
+    <div class="subheading">Plan, Prioritize & Power Through</div>
+
+    <input type="text" id="searchInput" placeholder="🔍 Search tasks...">
+    <div class="task-count">Total Tasks: <span id="count">0</span></div>
+
+    <form id="taskForm">
+      <input type="text" id="taskInput" placeholder="📝 Enter a new task">
+      <input type="date" id="dueDateInput">
+      <select id="taskCategory">
+  <option value="">Select Category</option>
+  <option value="Work">Work</option>
+  <option value="Meeting">Meeting</option>
+  <option value="Deadline">Deadline</option>
+  <option value="Personal">Personal</option>
+  <option value="Urgent">Urgent</option>
+  <option value="Team Task">Team Task</option>
+  <option value="Client Follow-up">Client Follow-up</option>
+  <option value="Email">Email</option>
+  <option value="Presentation">Presentation</option>
+  <option value="Research">Research</option>
+</select>
+      <button type="submit">Add Task</button>
+    </form>
+
+    <p id="errorMsg" class="error"></p>
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    const taskForm = document.getElementById("taskForm");
+    const taskInput = document.getElementById("taskInput");
+    const taskList = document.getElementById("taskList");
+    const errorMsg = document.getElementById("errorMsg");
+    const countDisplay = document.getElementById("count");
+    const dueDateInput = document.getElementById("dueDateInput");
+    const taskCategory = document.getElementById("taskCategory");
+    const searchInput = document.getElementById("searchInput");
+
+    taskForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      addTask();
+    });
+
+    searchInput.addEventListener("input", function () {
+      const query = this.value.toLowerCase();
+      taskList.querySelectorAll("li").forEach(li => {
+        const text = li.querySelector("span").textContent.toLowerCase();
+        li.style.display = text.includes(query) ? "flex" : "none";
+      });
+    });
+
+    function getCurrentDateTime() {
+      const now = new Date();
+      return now.toLocaleString();
+    }
+
+    function saveTasks() {
+      const tasks = [];
+      taskList.querySelectorAll("li").forEach(li => {
+        const span = li.querySelector("span");
+        const text = span.textContent;
+        const isCompleted = span.classList.contains("completed");
+        const timestamp = li.querySelector(".timestamp").textContent;
+        const dueText = li.querySelectorAll(".timestamp")[1]?.textContent || "";
+        const category = li.querySelectorAll(".timestamp")[2]?.textContent || "";
+        tasks.push({ text, timestamp, dueText, category, isCompleted });
+      });
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function loadTasks() {
+      const savedTasks = JSON.parse(localStorage.getItem("tasks")) || [];
+      savedTasks.forEach(task => {
+        const li = createTaskElement(task.text, task.timestamp, task.dueText, task.category, task.isCompleted);
+        taskList.appendChild(li);
+      });
+      updateTaskCount();
+    }
+
+    function createTaskElement(text, timestampText, dueText, categoryText, isCompleted = false) {
+      const li = document.createElement("li");
+      const taskHeader = document.createElement("div");
+      taskHeader.className = "task-header";
+
+      const span = document.createElement("span");
+      span.textContent = text;
+      if (isCompleted) span.classList.add("completed");
+
+      span.addEventListener("click", function () {
+        span.classList.toggle("completed");
+        saveTasks();
+      });
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.textContent = "❌ Delete";
+      deleteBtn.className = "delete-btn";
+      deleteBtn.addEventListener("click", function () {
+        li.remove();
+        updateTaskCount();
+        saveTasks();
+      });
+
+      taskHeader.appendChild(span);
+      taskHeader.appendChild(deleteBtn);
+      li.appendChild(taskHeader);
+
+      const timestamp = document.createElement("div");
+      timestamp.className = "timestamp";
+      timestamp.textContent = timestampText;
+      li.appendChild(timestamp);
+
+      if (dueText) {
+        const due = document.createElement("div");
+        due.className = "timestamp";
+        due.textContent = dueText;
+        li.appendChild(due);
+      }
+
+      if (categoryText) {
+        const cat = document.createElement("div");
+        cat.className = "timestamp";
+        cat.textContent = categoryText;
+        li.appendChild(cat);
+      }
+
+      return li;
+    }
+
+    function addTask() {
+      const taskText = taskInput.value.trim();
+      const dueDate = dueDateInput.value;
+      const category = taskCategory.value;
+
+      if (taskText === "") {
+        errorMsg.textContent = "Please enter a task!";
+        return;
+      }
+
+      errorMsg.textContent = "";
+      const li = createTaskElement(
+        taskText,
+        `Added on: ${getCurrentDateTime()}`,
+        dueDate ? `Due by: ${dueDate}` : "",
+        category ? `Category: ${category}` : ""
+      );
+
+      taskList.appendChild(li);
+      taskInput.value = "";
+      dueDateInput.value = "";
+      taskCategory.value = "";
+      updateTaskCount();
+      saveTasks();
+    }
+
+    function updateTaskCount() {
+      countDisplay.textContent = taskList.querySelectorAll("li").length;
+    }
+
+    loadTasks();
+  </script>
+</body>
+</html>
